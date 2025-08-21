@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>名字Gay指数计算器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/pinyin@4.0.0/lib/umd/pinyin.js"></script>
+    <script src="https://unpkg.com/wanakana@5.3.1/wanakana.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --secondary: #ec4899;
+            --dark: #1f2937;
+            --darker: #111827;
+            --light: #f9fafb;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--light);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .glass-card {
+            background: rgba(31, 41, 55, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 
+                        0 0 0 1px rgba(139, 92, 246, 0.1),
+                        inset 0 0 20px rgba(139, 92, 246, 0.05);
+        }
+        
+        .rainbow-text {
+            background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #84cc16, #22c55e, #14b8a6, #06b6d4, #3b82f6, #8b5cf6, #d946ef);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+            background-size: 300% 300%;
+            animation: gradient-shift 4s ease infinite;
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .input-field {
+            background: rgba(17, 24, 39, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(139, 92, 246, 0.25);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(139, 92, 246, 0.35);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .progress-container {
+            background: rgba(17, 24, 39, 0.6);
+            border-radius: 10px;
+            overflow: hidden;
+            height: 16px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s cubic-bezier(0.25, 0.1, 0.25, 1), background-color 0.8s ease;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6, #d946ef);
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, rgba(31, 41, 55, 0.8) 0%, rgba(17, 24, 39, 0.8) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(139, 92, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+        }
+        
+        .typewriter {
+            overflow: hidden;
+            border-right: 2px solid var(--primary);
+            white-space: nowrap;
+            animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: var(--primary) }
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: linear-gradient(45deg, #ef4444, #f97316, #eab308, #84cc16, #22c55e, #14b8a6, #06b6d4, #3b82f6, #8b5cf6, #d946ef);
+            border-radius: 50%;
+            opacity: 0;
+        }
+        
+        .history-item {
+            background: rgba(17, 24, 39, 0.5);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .history-item:hover {
+            background: rgba(17, 24, 39, 0.7);
+            transform: translateX(5px);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="w-full max-w-md mx-auto glass-card p-8 space-y-8 floating">
+        <!-- Header -->
+        <div class="text-center space-y-4">
+            <div class="p-2 inline-flex rounded-full bg-gradient-to-r from-purple-500 to-pink-500 p-1">
+                <div class="bg-gray-900 rounded-full p-3">
+                    <i class="fas fa-rainbow text-2xl rainbow-text"></i>
+                </div>
+            </div>
+            <h1 class="text-4xl font-bold rainbow-text">名字Gay指数计算器</h1>
+            <p class="text-gray-300">输入一个名字，看看"科学"的计算结果！</p>
+            <p class="text-xs text-gray-500">（纯属娱乐，请勿当真）</p>
+        </div>
+
+        <!-- Input Form -->
+        <div class="space-y-6">
+            <div class="relative">
+                <i class="fas fa-user absolute left-4 top-1/2 transform -translate-y-1/2 text-purple-400"></i>
+                <input type="text" id="nameInput" placeholder="输入任何名字或网名" 
+                    class="w-full pl-12 pr-4 py-4 input-field rounded-xl text-white placeholder-gray-400 focus:outline-none">
+            </div>
+            
+            <button id="calculateBtn" class="w-full btn-primary text-white font-semibold py-4 px-6 rounded-xl flex items-center justify-center space-x-2">
+                <i class="fas fa-calculator"></i>
+                <span id="btnText">开始计算</span>
+                <span id="btnSpinner" class="hidden animate-spin"><i class="fas fa-spinner"></i></span>
+            </button>
+        </div>
+
+        <!-- Result Section -->
+        <div id="resultSection" class="hidden result-card p-6 space-y-6">
+            <h2 class="text-xl font-semibold text-center text-gray-200">"<span id="resultName" class="font-bold text-purple-400"></span>" 的分析结果</h2>
+            
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-400">Gay指数</span>
+                    <span id="percentageText" class="text-2xl font-bold rainbow-text">0%</span>
+                </div>
+                
+                <div class="progress-container">
+                    <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-gray-800 rounded-lg text-center min-h-[80px] flex items-center justify-center">
+                <p id="resultMessage" class="text-lg font-medium text-gray-200"></p>
+            </div>
+        </div>
+        
+        <!-- History Section -->
+        <div id="historySection" class="hidden">
+            <h3 class="text-lg font-semibold text-gray-300 mb-3 flex items-center">
+                <i class="fas fa-history mr-2 text-purple-400"></i>历史记录
+            </h3>
+            <div id="historyList" class="max-h-40 overflow-y-auto">
+                <!-- 历史记录将通过JS动态添加 -->
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="text-center text-xs text-gray-500 pt-4">
+            <p>仅供娱乐 | 计算结果无科学依据</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 元素引用
+            const nameInput = document.getElementById('nameInput');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const btnText = document.getElementById('btnText');
+            const btnSpinner = document.getElementById('btnSpinner');
+            
+            const resultSection = document.getElementById('resultSection');
+            const resultName = document.getElementById('resultName');
+            const progressBar = document.getElementById('progressBar');
+            const percentageText = document.getElementById('percentageText');
+            const resultMessage = document.getElementById('resultMessage');
+            const historySection = document.getElementById('historySection');
+            const historyList = document.getElementById('historyList');
+
+            let typingInterval;
+            let calculationHistory = [];
+            
+            // 创建彩色粒子
+            function createConfetti() {
+                const container = document.querySelector('body');
+                for (let i = 0; i < 30; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    
+                    // 随机位置
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = '-20px';
+                    
+                    // 随机大小
+                    const size = Math.random() * 8 + 4;
+                    confetti.style.width = size + 'px';
+                    confetti.style.height = size + 'px';
+                    
+                    // 随机颜色
+                    const hue = Math.random() * 360;
+                    confetti.style.background = `hsl(${hue}, 80%, 60%)`;
+                    
+                    container.appendChild(confetti);
+                    
+                    // 动画
+                    const animation = confetti.animate([
+                        { top: '-20px', opacity: 1, transform: 'rotate(0deg)' },
+                        { top: '100vh', opacity: 0, transform: 'rotate(720deg)' }
+                    ], {
+                        duration: Math.random() * 3000 + 2000,
+                        easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+                    });
+                    
+                    // 动画结束后移除元素
+                    animation.onfinish = () => confetti.remove();
+                }
+            }
+
+            // 名字标准化处理
+            function normalizeName(name) {
+                let processedName = name.trim().toLowerCase();
+                
+                if (/[\u4e00-\u9fa5]/.test(processedName)) {
+                    processedName = pinyin.pinyin(processedName, { style: pinyin.STYLE_NORMAL }).flat().join('');
+                } else if (wanakana.isJapanese(processedName)) {
+                    processedName = wanakana.toRomaji(processedName);
+                }
+                
+                const letters = processedName.replace(/[^a-z]/g, '');
+                const numbers = processedName.replace(/[^0-9]/g, '');
+                const specials = processedName.replace(/[a-z0-9]/g, '');
+
+                return { letters, numbers, specials };
+            }
+
+            // 获取数值
+            function getNumericValues(normalizedParts) {
+                const letterValues = normalizedParts.letters.split('').map(char => char.charCodeAt(0) - 96);
+                const numberSum = normalizedParts.numbers.split('').reduce((acc, digit) => acc + parseInt(digit, 10), 0);
+                const specialSum = normalizedParts.specials.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+                return { letterValues, numberSum, specialSum };
+            }
+
+            // 矩阵计算（核心算法）
+            function matrixCalculation(values, originalName) {
+                const { letterValues, numberSum, specialSum } = values;
+                if (letterValues.length === 0 && numberSum === 0 && specialSum === 0) return 0;
+
+                const letterSum = letterValues.reduce((acc, val) => acc + val, 0);
+                const totalSum = letterSum + numberSum + specialSum;
+                const magicConstant = originalName.length * 7;
+                let hash = (letterValues.length > 0) ? (letterValues[0] * (letterValues[letterValues.length - 1] || 1)) : (numberSum * 13);
+                hash += specialSum * 17;
+                
+                let result = (totalSum * magicConstant + hash) % 101;
+                return result < 0 ? result + 101 : result;
+            }
+
+            // 获取结果消息 - 已替换指定文本
+            function getResultMessage(percentage) {
+                const messageTiers = {
+                    0: [ "0%... 你是直尺成精了吗？", "零！你的世界里连彩虹都是黑白的吗？", "成分过纯，建议去钢铁厂上班。", "比我的银行余额还直，令人敬畏。", "检测不到任何弯的迹象，程序可能出错了。" ],
+                    10: [ "钢铁直男/女，宇宙都掰不弯你。", "你走过的路，比笔还直。", "身上充满了'直'气，妖魔鬼怪都得退散。", "别说弯了，你连转个弯都费劲。", "堪称异性恋的最后一道防线。" ],
+                    20: [ "直得有点刻意了，是不是在伪装？", "指数这么低，是不是对同性有什么误解？", "你大概是那种'啊？他俩是gay？'的迟钝类型。", "你的世界简单得像一条直线。", "朋友，恐同即深柜，再测测？" ],
+                    40: [ "内心可能有点小波动，但无伤大雅。", "偶尔会觉得'同性也挺可爱的嘛'的程度。", "雷达偶尔会收到微弱信号，但很快就忽略了。", "在弯的边缘试探，但又缩回了脚。", "一只脚还在柜外，另一只脚在门槛上摩擦。" ],
+                    60: [ "有点意思，雷达的指针动了一下。", "已经开始对一些特定类型的同性产生欣赏了。", "你离出柜，就差一个契机。", "嘴上说着不要，身体却很诚实。", "是时候更新一下你的交友软件筛选器了。" ],
+                    75: [ "别装了，你的品味出卖了你！", "雷达信号强度已爆表！", "你怕不是通讯录里的常驻嘉宾？", "说吧，你的理想型是体育生还是艺术生？", "看到帅哥/美女会心跳加速，不分性别。" ],
+                    90: [ "衣柜门都快关不住了吧！", "雷达信号强度已突破天际！", "下一步是不是就要统治通讯录了？", "你弯得像盘蚊香，还带电的那种。", "别点了，自己人，快开门！" ],
+                    100: [ "警报！已无需鉴定，天生的弯！", "你就是彩虹本虹！", "恭喜！你已解锁'通讯录天花板'成就！", "弯得彻底，连影子都是弯的。", "出厂设置就是弯的，别挣扎了。" ]
+                };
+                
+                let selectedTier;
+                if (percentage === 0) selectedTier = messageTiers[0];
+                else if (percentage <= 10) selectedTier = messageTiers[10];
+                else if (percentage <= 20) selectedTier = messageTiers[20];
+                else if (percentage <= 40) selectedTier = messageTiers[40];
+                else if (percentage <= 60) selectedTier = messageTiers[60];
+                else if (percentage <= 75) selectedTier = messageTiers[75];
+                else if (percentage <= 90) selectedTier = messageTiers[90];
+                else selectedTier = messageTiers[100];
+                
+                const randomIndex = Math.floor(Math.random() * selectedTier.length);
+                return selectedTier[randomIndex];
+            }
+            
+            // 获取进度条颜色
+            function getProgressBarColor(percentage) {
+                const hue = (1 - percentage / 100) * 240; // 从蓝色(240)到红色(0)
+                return `hsl(${hue}, 80%, 60%)`;
+            }
+
+            // 打字机效果
+            function typeResultMessage(message) {
+                clearInterval(typingInterval);
+                resultMessage.textContent = '';
+                resultMessage.classList.add('typewriter');
+                
+                let i = 0;
+                typingInterval = setInterval(() => {
+                    if (i < message.length) {
+                        resultMessage.textContent += message.charAt(i);
+                        i++;
+                    } else {
+                        clearInterval(typingInterval);
+                        resultMessage.classList.remove('typewriter');
+                    }
+                }, 50);
+            }
+            
+            // 添加历史记录
+            function addToHistory(name, percentage) {
+                // 避免重复添加相同的结果
+                if (calculationHistory.some(item => item.name === name && item.percentage === percentage)) {
+                    return;
+                }
+                
+                calculationHistory.unshift({ name, percentage });
+                
+                // 只保留最近5条记录
+                if (calculationHistory.length > 5) {
+                    calculationHistory.pop();
+                }
+                
+                updateHistoryDisplay();
+            }
+            
+            // 更新历史记录显示
+            function updateHistoryDisplay() {
+                historyList.innerHTML = '';
+                
+                calculationHistory.forEach(item => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item fade-in';
+                    historyItem.innerHTML = `
+                        <span class="text-purple-300">${item.name}</span>
+                        <span class="font-bold rainbow-text">${item.percentage}%</span>
+                    `;
+                    historyList.appendChild(historyItem);
+                });
+                
+                if (calculationHistory.length > 0) {
+                    historySection.classList.remove('hidden');
+                }
+            }
+
+            // 显示结果
+            function displayResult(name, percentage) {
+                resultName.textContent = name;
+                resultSection.classList.remove('hidden');
+                
+                // 添加到历史记录
+                addToHistory(name, percentage);
+                
+                // 重置样式
+                percentageText.textContent = "0%";
+                resultMessage.textContent = '';
+                
+                let currentPercent = 0;
+                const interval = setInterval(() => {
+                    currentPercent++;
+                    if (currentPercent >= percentage) {
+                        clearInterval(interval);
+                        currentPercent = percentage;
+                        
+                        const finalMessage = getResultMessage(percentage);
+                        typeResultMessage(finalMessage);
+                        
+                        if (currentPercent === 100) {
+                            createConfetti();
+                        }
+                    }
+                    
+                    progressBar.style.width = `${currentPercent}%`;
+                    percentageText.textContent = `${currentPercent}%`;
+                    
+                    // 更新颜色
+                    progressBar.style.background = getProgressBarColor(currentPercent);
+                    
+                }, 30);
+            }
+
+            // 处理计算
+            function handleCalculation() {
+                const originalName = nameInput.value;
+                if (!originalName.trim()) {
+                    nameInput.animate([
+                        { transform: 'translateX(0)', opacity: 1 },
+                        { transform: 'translateX(-10px)', opacity: 0.8 },
+                        { transform: 'translateX(10px)', opacity: 0.8 },
+                        { transform: 'translateX(0)', opacity: 1 }
+                    ], {
+                        duration: 300,
+                        iterations: 2
+                    });
+                    return;
+                }
+                
+                btnText.classList.add('hidden');
+                btnSpinner.classList.remove('hidden');
+                calculateBtn.disabled = true;
+                
+                clearInterval(typingInterval);
+
+                setTimeout(() => {
+                    const normalizedParts = normalizeName(originalName);
+                    const numericValues = getNumericValues(normalizedParts);
+                    const finalPercentage = matrixCalculation(numericValues, originalName);
+                    
+                    displayResult(originalName, finalPercentage);
+                    
+                    btnText.classList.remove('hidden');
+                    btnSpinner.classList.add('hidden');
+                    calculateBtn.disabled = false;
+                }, 1000);
+            }
+
+            // 事件监听
+            calculateBtn.addEventListener('click', handleCalculation);
+            nameInput.addEventListener('keyup', (event) => {
+                if (event.key === 'Enter') {
+                    handleCalculation();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
